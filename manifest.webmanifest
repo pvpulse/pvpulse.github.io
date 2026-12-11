@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "SIKRUN",
+  "short_name": "SIKRUN",
+  "description": "A free 3D ski and snowboard game: big mountains, big airs, backflips, rails and slalom races.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0a121a",
+  "theme_color": "#0a121a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
