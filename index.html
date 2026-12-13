@@ -265,24 +265,6 @@
       }
       #settings input[type="range"] { min-height: 32px; }
     }
-    @media (orientation: portrait) and (max-width: 600px) {
-      #mobile-controls-guide .mc-zone {
-        width: clamp(84px, 22vw, 116px);
-        bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
-      }
-      #mobile-controls-guide .mc-help { font-size: 8px; }
-    }
-    @media (orientation: landscape) and (max-height: 500px) {
-      #mobile-controls-guide .mc-zone {
-        width: clamp(84px, 14vw, 112px);
-        bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
-      }
-      #mobile-controls-guide .mc-zone span { bottom: 8px; font-size: 9px; }
-      #mobile-controls-guide .mc-help { bottom: calc(env(safe-area-inset-bottom, 0px) + 7px); }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      #mobile-controls-guide *, #mobile-controls-guide *::before { animation: none !important; }
-    }
   </style>
 
 
@@ -551,13 +533,7 @@
     </article>
   </div>
   <div id="gfxlost" class="hidden" role="alert"><div>Graphics pausedâ¦</div><button type="button">Reload</button></div>
-  <div id="fade"></div>
-
-  <div id="mobile-controls-guide" aria-hidden="true">
-    <div class="mc-zone mc-steer"><span>STEER</span></div>
-    <div class="mc-zone mc-action"><span>JUMP / GRAB</span></div>
-    <div class="mc-help">Hold to charge · release to pop</div>
-  </div><div id="mobile-fullscreen-tools" hidden>
+  <div id="fade"></div><div id="mobile-fullscreen-tools" hidden>
     <button id="mobile-fullscreen-button" type="button" aria-haspopup="dialog">FULL SCREEN</button>
   </div>
   <div id="mobile-fullscreen-help" role="dialog" aria-modal="true" aria-labelledby="mobile-fullscreen-title" hidden>
