@@ -357,6 +357,82 @@
     }
   </style>
 
+
+  <style id="sikrun-phone-fullscreen">
+    #mobile-fullscreen-tools {
+      position: fixed;
+      z-index: 80;
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
+      right: calc(env(safe-area-inset-right, 0px) + 12px);
+      display: none;
+      pointer-events: auto;
+    }
+    #mobile-fullscreen-tools:not([hidden]) { display: block; }
+    #mobile-fullscreen-tools button {
+      min-height: 42px;
+      padding: 0 14px;
+      border: 1px solid rgba(255,255,255,.4);
+      border-radius: 999px;
+      background: rgba(7,13,22,.84);
+      color: #fff;
+      font: 700 10px/1 "Archivo", Arial, sans-serif;
+      letter-spacing: .12em;
+      box-shadow: 0 4px 18px rgba(0,0,0,.25);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #mobile-fullscreen-help {
+      position: fixed;
+      z-index: 95;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: max(20px, env(safe-area-inset-top, 0px)) max(18px, env(safe-area-inset-right, 0px)) max(20px, env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
+      background: rgba(3,8,14,.82);
+      color: #f4f6f7;
+      font-family: "Archivo", Arial, sans-serif;
+    }
+    #mobile-fullscreen-help[hidden] { display: none; }
+    #mobile-fullscreen-help .mfh-card {
+      width: min(420px, 100%);
+      padding: 24px;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 18px;
+      background: #111d2a;
+      box-shadow: 0 20px 70px rgba(0,0,0,.4);
+    }
+    #mobile-fullscreen-help h2 {
+      margin: 0 0 10px;
+      font-size: 21px;
+      font-weight: 800;
+    }
+    #mobile-fullscreen-help p {
+      margin: 0 0 18px;
+      color: rgba(244,246,247,.82);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    #mobile-fullscreen-help button {
+      min-height: 44px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 10px;
+      background: #f0f4f6;
+      color: #111d2a;
+      font-weight: 800;
+      touch-action: manipulation;
+    }
+    @media (pointer: coarse) {
+      html.touch-ride #mobile-fullscreen-tools { display: none !important; }
+      html, body { min-height: 100%; }
+    }
+    @media (display-mode: fullscreen), (display-mode: standalone) {
+      #mobile-fullscreen-tools { display: none !important; }
+    }
+  </style>
+
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -596,6 +672,97 @@
           });
         }
       });
+    })();
+  </script>
+
+
+  <div id="mobile-fullscreen-tools" hidden>
+    <button id="mobile-fullscreen-button" type="button" aria-haspopup="dialog">FULL SCREEN</button>
+  </div>
+  <div id="mobile-fullscreen-help" role="dialog" aria-modal="true" aria-labelledby="mobile-fullscreen-title" hidden>
+    <div class="mfh-card">
+      <h2 id="mobile-fullscreen-title">Play SIKRUN full screen</h2>
+      <p id="mobile-fullscreen-copy"></p>
+      <button id="mobile-fullscreen-close" type="button">Got it</button>
+    </div>
+  </div>
+
+
+  <script id="sikrun-phone-fullscreen-script">
+    (function () {
+      var root = document.documentElement;
+      var tools = document.getElementById("mobile-fullscreen-tools");
+      var button = document.getElementById("mobile-fullscreen-button");
+      var help = document.getElementById("mobile-fullscreen-help");
+      var copy = document.getElementById("mobile-fullscreen-copy");
+      var close = document.getElementById("mobile-fullscreen-close");
+      if (!tools || !button || !help || !copy || !close) return;
+
+      var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)");
+      var isIOS = /iPhone|iPod|iPad/i.test(navigator.userAgent) ||
+        (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+      function isInstalledOrFullscreen() {
+        return navigator.standalone === true ||
+          !!document.fullscreenElement ||
+          !!(window.matchMedia && (
+            window.matchMedia("(display-mode: fullscreen)").matches ||
+            window.matchMedia("(display-mode: standalone)").matches
+          ));
+      }
+
+      function canRequestFullscreen() {
+        return !!(document.fullscreenEnabled &&
+          document.documentElement.requestFullscreen);
+      }
+
+      function refresh() {
+        var show = !!(coarse && coarse.matches) &&
+          !isInstalledOrFullscreen() &&
+          !root.classList.contains("touch-ride");
+        tools.hidden = !show;
+      }
+
+      function showHelp() {
+        copy.textContent = isIOS
+          ? "On iPhone, open your browser's Share menu and choose Add to Home Screen. Then launch SIKRUN from its new Home Screen icon. This opens the game as an app without Safari's address bar. On iPad, the browser may also offer a direct full-screen option."
+          : "Use your browser menu and choose Install app or Add to Home screen. Launching SIKRUN from its app icon opens it in its own app window. If your browser does not offer installation, use a browser with PWA support.";
+        help.hidden = false;
+        close.focus();
+      }
+
+      button.addEventListener("click", async function () {
+        if (!canRequestFullscreen()) {
+          showHelp();
+          return;
+        }
+        try {
+          await document.documentElement.requestFullscreen({ navigationUI: "hide" });
+          if (screen.orientation && screen.orientation.lock) {
+            try { await screen.orientation.lock("landscape"); } catch (error) { /* Device/browser may not allow orientation locking. */ }
+          }
+        } catch (error) {
+          showHelp();
+        }
+        refresh();
+      });
+
+      close.addEventListener("click", function () {
+        help.hidden = true;
+        button.focus();
+      });
+      help.addEventListener("click", function (event) {
+        if (event.target === help) help.hidden = true;
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !help.hidden) help.hidden = true;
+      });
+      document.addEventListener("fullscreenchange", refresh);
+      document.addEventListener("visibilitychange", refresh);
+      window.addEventListener("resize", refresh);
+      window.addEventListener("orientationchange", refresh);
+      window.addEventListener("pageshow", refresh);
+      refresh();
     })();
   </script>
 
