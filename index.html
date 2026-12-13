@@ -324,6 +324,7 @@
       font-size: 14px;
       line-height: 1.55;
     }
+    #mobile-fullscreen-help .mfh-actions { display:flex; flex-wrap:wrap; gap:10px; }
     #mobile-fullscreen-help button {
       min-height: 44px;
       padding: 0 16px;
@@ -334,6 +335,7 @@
       font-weight: 800;
       touch-action: manipulation;
     }
+    #mobile-fullscreen-help #mobile-install-button { background:#8fe3ff; }
     @media (pointer: coarse) {
       html.touch-ride #mobile-fullscreen-tools { display: none !important; }
       html, body { min-height: 100%; }
@@ -540,7 +542,7 @@
     <div class="mfh-card">
       <h2 id="mobile-fullscreen-title">Play SIKRUN full screen</h2>
       <p id="mobile-fullscreen-copy"></p>
-      <button id="mobile-fullscreen-close" type="button">Got it</button>
+      <div class="mfh-actions"><button id="mobile-install-button" type="button" hidden>Install SIKRUN</button><button id="mobile-fullscreen-close" type="button">Got it</button></div>
     </div>
   </div>
 
@@ -553,11 +555,23 @@
       var help = document.getElementById("mobile-fullscreen-help");
       var copy = document.getElementById("mobile-fullscreen-copy");
       var close = document.getElementById("mobile-fullscreen-close");
-      if (!tools || !button || !help || !copy || !close) return;
+      var install = document.getElementById("mobile-install-button");
+      var deferredInstallPrompt = null;
+      if (!tools || !button || !help || !copy || !close || !install) return;
 
       var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)");
       var isIOS = /iPhone|iPod|iPad/i.test(navigator.userAgent) ||
         (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+      window.addEventListener("beforeinstallprompt", function (event) {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+      });
+      window.addEventListener("appinstalled", function () {
+        deferredInstallPrompt = null;
+        install.hidden = true;
+        refresh();
+      });
 
       function isInstalledOrFullscreen() {
         return navigator.standalone === true ||
@@ -584,6 +598,7 @@
         copy.textContent = isIOS
           ? "On iPhone, open your browser's Share menu and choose Add to Home Screen. Then launch SIKRUN from its new Home Screen icon. This opens the game as an app without Safari's address bar. On iPad, the browser may also offer a direct full-screen option."
           : "Use your browser menu and choose Install app or Add to Home screen. Launching SIKRUN from its app icon opens it in its own app window. If your browser does not offer installation, use a browser with PWA support.";
+        install.hidden = !deferredInstallPrompt;
         help.hidden = false;
         close.focus();
       }
@@ -602,6 +617,19 @@
           showHelp();
         }
         refresh();
+      });
+
+      install.addEventListener("click", async function () {
+        if (!deferredInstallPrompt) return;
+        var promptEvent = deferredInstallPrompt;
+        deferredInstallPrompt = null;
+        install.disabled = true;
+        try {
+          await promptEvent.prompt();
+          await promptEvent.userChoice;
+        } catch (error) { /* Manual browser install instructions remain available. */ }
+        install.disabled = false;
+        install.hidden = true;
       });
 
       close.addEventListener("click", function () {
