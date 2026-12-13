@@ -273,7 +273,8 @@
       position: fixed;
       z-index: 80;
       top: calc(env(safe-area-inset-top, 0px) + 12px);
-      right: calc(env(safe-area-inset-right, 0px) + 12px);
+      left: 50%;
+      transform: translateX(-50%);
       display: none;
       pointer-events: auto;
     }
@@ -337,7 +338,6 @@
     }
     #mobile-fullscreen-help #mobile-install-button { background:#8fe3ff; }
     @media (pointer: coarse) {
-      html.touch-ride #mobile-fullscreen-tools { display: none !important; }
       html, body { min-height: 100%; }
     }
     @media (display-mode: fullscreen), (display-mode: standalone) {
@@ -588,9 +588,7 @@
       }
 
       function refresh() {
-        var show = !!(coarse && coarse.matches) &&
-          !isInstalledOrFullscreen() &&
-          !root.classList.contains("touch-ride");
+        var show = !!(coarse && coarse.matches) && !isInstalledOrFullscreen();
         tools.hidden = !show;
       }
 
