@@ -253,78 +253,6 @@
     html, body { overscroll-behavior: none; }
     #game { max-width: 100vw; }
 
-    /* The game already accepts touch anywhere in each half of the screen.
-       These passive guides make the gestures discoverable without intercepting input. */
-    #mobile-controls-guide {
-      position: fixed;
-      inset: 0;
-      z-index: 6;
-      display: none;
-      pointer-events: none;
-      user-select: none;
-      -webkit-user-select: none;
-      color: rgba(255,255,255,.92);
-      font: 700 10px/1.2 "Archivo", Arial, sans-serif;
-      letter-spacing: .14em;
-      text-shadow: 0 1px 5px rgba(0,0,0,.8);
-    }
-    html.touch-ride #mobile-controls-guide { display: block; }
-    #mobile-controls-guide .mc-zone {
-      position: absolute;
-      bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(20px, 5vh, 48px));
-      width: clamp(92px, 15vw, 142px);
-      aspect-ratio: 1;
-      border: 1px solid rgba(255,255,255,.34);
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255,255,255,.09) 0 31%, rgba(255,255,255,.035) 32% 63%, rgba(255,255,255,.13) 64% 65%, transparent 66%);
-      box-shadow: inset 0 0 22px rgba(255,255,255,.035), 0 3px 18px rgba(0,0,0,.12);
-    }
-    #mobile-controls-guide .mc-zone::before {
-      content: "";
-      position: absolute;
-      inset: 27%;
-      border: 1px solid rgba(255,255,255,.22);
-      border-radius: 50%;
-    }
-    #mobile-controls-guide .mc-zone span {
-      position: absolute;
-      left: -18px;
-      right: -18px;
-      bottom: 12px;
-      text-align: center;
-      white-space: nowrap;
-    }
-    #mobile-controls-guide .mc-steer {
-      left: calc(env(safe-area-inset-left, 0px) + clamp(14px, 4vw, 42px));
-    }
-    #mobile-controls-guide .mc-action {
-      right: calc(env(safe-area-inset-right, 0px) + clamp(14px, 4vw, 42px));
-      border-color: rgba(143,227,255,.48);
-      background: radial-gradient(circle, rgba(143,227,255,.13) 0 31%, rgba(143,227,255,.045) 32% 63%, rgba(143,227,255,.18) 64% 65%, transparent 66%);
-    }
-
-    #mobile-controls-guide .mc-zone.mc-active {
-      border-color: rgba(143,227,255,.9);
-      background: radial-gradient(circle, rgba(143,227,255,.23) 0 31%, rgba(143,227,255,.07) 32% 63%, rgba(143,227,255,.32) 64% 65%, transparent 66%);
-      box-shadow: inset 0 0 24px rgba(143,227,255,.12), 0 0 24px rgba(143,227,255,.16);
-    }
-    #mobile-controls-guide .mc-zone.mc-active::before {
-      border-color: rgba(255,255,255,.72);
-    }
-    #mobile-controls-guide .mc-help {
-      position: absolute;
-      left: 50%;
-      bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
-      transform: translateX(-50%);
-      padding: 5px 9px;
-      border-radius: 999px;
-      background: rgba(7,12,20,.52);
-      color: rgba(255,255,255,.78);
-      font-size: 9px;
-      letter-spacing: .08em;
-      white-space: nowrap;
-    }
-
     /* Keep menu and modal controls comfortable to tap on phones and tablets. */
     @media (pointer: coarse) and (max-width: 900px) {
       #lobby button, #pause button, #settings button, #results button,
@@ -629,54 +557,7 @@
     <div class="mc-zone mc-steer"><span>STEER</span></div>
     <div class="mc-zone mc-action"><span>JUMP / GRAB</span></div>
     <div class="mc-help">Hold to charge · release to pop</div>
-  </div>
-
-
-  <script id="sikrun-mobile-touch-feedback">
-    (function () {
-      var root = document.documentElement;
-      var guide = document.getElementById("mobile-controls-guide");
-      if (!guide) return;
-      var active = new Map();
-      function begin(event) {
-        if (event.pointerType !== "touch" || !root.classList.contains("touch-ride")) return;
-        var side = event.clientX < window.innerWidth / 2 ? "steer" : "action";
-        active.set(event.pointerId, side);
-        var zone = guide.querySelector(".mc-" + side);
-        if (zone) zone.classList.add("mc-active");
-      }
-      function end(event) {
-        var side = active.get(event.pointerId);
-        if (!side) return;
-        active.delete(event.pointerId);
-        var stillHeld = Array.from(active.values()).includes(side);
-        if (!stillHeld) {
-          var zone = guide.querySelector(".mc-" + side);
-          if (zone) zone.classList.remove("mc-active");
-        }
-      }
-      window.addEventListener("pointerdown", begin, { passive: true });
-      window.addEventListener("pointerup", end, { passive: true });
-      window.addEventListener("pointercancel", end, { passive: true });
-      window.addEventListener("blur", function () {
-        active.clear();
-        guide.querySelectorAll(".mc-active").forEach(function (zone) {
-          zone.classList.remove("mc-active");
-        });
-      });
-      document.addEventListener("visibilitychange", function () {
-        if (document.hidden) {
-          active.clear();
-          guide.querySelectorAll(".mc-active").forEach(function (zone) {
-            zone.classList.remove("mc-active");
-          });
-        }
-      });
-    })();
-  </script>
-
-
-  <div id="mobile-fullscreen-tools" hidden>
+  </div><div id="mobile-fullscreen-tools" hidden>
     <button id="mobile-fullscreen-button" type="button" aria-haspopup="dialog">FULL SCREEN</button>
   </div>
   <div id="mobile-fullscreen-help" role="dialog" aria-modal="true" aria-labelledby="mobile-fullscreen-title" hidden>
