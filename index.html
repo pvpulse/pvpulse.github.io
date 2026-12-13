@@ -302,6 +302,15 @@
       border-color: rgba(143,227,255,.48);
       background: radial-gradient(circle, rgba(143,227,255,.13) 0 31%, rgba(143,227,255,.045) 32% 63%, rgba(143,227,255,.18) 64% 65%, transparent 66%);
     }
+
+    #mobile-controls-guide .mc-zone.mc-active {
+      border-color: rgba(143,227,255,.9);
+      background: radial-gradient(circle, rgba(143,227,255,.23) 0 31%, rgba(143,227,255,.07) 32% 63%, rgba(143,227,255,.32) 64% 65%, transparent 66%);
+      box-shadow: inset 0 0 24px rgba(143,227,255,.12), 0 0 24px rgba(143,227,255,.16);
+    }
+    #mobile-controls-guide .mc-zone.mc-active::before {
+      border-color: rgba(255,255,255,.72);
+    }
     #mobile-controls-guide .mc-help {
       position: absolute;
       left: 50%;
@@ -545,6 +554,50 @@
     <div class="mc-zone mc-action"><span>JUMP / GRAB</span></div>
     <div class="mc-help">Hold to charge · release to pop</div>
   </div>
+
+
+  <script id="sikrun-mobile-touch-feedback">
+    (function () {
+      var root = document.documentElement;
+      var guide = document.getElementById("mobile-controls-guide");
+      if (!guide) return;
+      var active = new Map();
+      function begin(event) {
+        if (event.pointerType !== "touch" || !root.classList.contains("touch-ride")) return;
+        var side = event.clientX < window.innerWidth / 2 ? "steer" : "action";
+        active.set(event.pointerId, side);
+        var zone = guide.querySelector(".mc-" + side);
+        if (zone) zone.classList.add("mc-active");
+      }
+      function end(event) {
+        var side = active.get(event.pointerId);
+        if (!side) return;
+        active.delete(event.pointerId);
+        var stillHeld = Array.from(active.values()).includes(side);
+        if (!stillHeld) {
+          var zone = guide.querySelector(".mc-" + side);
+          if (zone) zone.classList.remove("mc-active");
+        }
+      }
+      window.addEventListener("pointerdown", begin, { passive: true });
+      window.addEventListener("pointerup", end, { passive: true });
+      window.addEventListener("pointercancel", end, { passive: true });
+      window.addEventListener("blur", function () {
+        active.clear();
+        guide.querySelectorAll(".mc-active").forEach(function (zone) {
+          zone.classList.remove("mc-active");
+        });
+      });
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          active.clear();
+          guide.querySelectorAll(".mc-active").forEach(function (zone) {
+            zone.classList.remove("mc-active");
+          });
+        }
+      });
+    })();
+  </script>
 
 </body>
 </html>
