@@ -243,6 +243,111 @@
   <link rel="modulepreload" crossorigin href="/assets/preload-rsoFY009.js">
   <link rel="modulepreload" crossorigin href="/assets/boot-BWBS-HUh.js">
   <link rel="stylesheet" crossorigin href="/assets/index-vLyLtRMi.css">
+
+  <style id="sikrun-mobile-compat">
+    /* Mobile layout: keep the 3D scene fitted to the visible viewport. */
+    @supports (height: 100dvh) {
+      html, body { min-height: 100dvh; }
+      #game { height: 100dvh; }
+    }
+    html, body { overscroll-behavior: none; }
+    #game { max-width: 100vw; }
+
+    /* The game already accepts touch anywhere in each half of the screen.
+       These passive guides make the gestures discoverable without intercepting input. */
+    #mobile-controls-guide {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      display: none;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      color: rgba(255,255,255,.92);
+      font: 700 10px/1.2 "Archivo", Arial, sans-serif;
+      letter-spacing: .14em;
+      text-shadow: 0 1px 5px rgba(0,0,0,.8);
+    }
+    html.touch-ride #mobile-controls-guide { display: block; }
+    #mobile-controls-guide .mc-zone {
+      position: absolute;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(20px, 5vh, 48px));
+      width: clamp(92px, 15vw, 142px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(255,255,255,.34);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.09) 0 31%, rgba(255,255,255,.035) 32% 63%, rgba(255,255,255,.13) 64% 65%, transparent 66%);
+      box-shadow: inset 0 0 22px rgba(255,255,255,.035), 0 3px 18px rgba(0,0,0,.12);
+    }
+    #mobile-controls-guide .mc-zone::before {
+      content: "";
+      position: absolute;
+      inset: 27%;
+      border: 1px solid rgba(255,255,255,.22);
+      border-radius: 50%;
+    }
+    #mobile-controls-guide .mc-zone span {
+      position: absolute;
+      left: -18px;
+      right: -18px;
+      bottom: 12px;
+      text-align: center;
+      white-space: nowrap;
+    }
+    #mobile-controls-guide .mc-steer {
+      left: calc(env(safe-area-inset-left, 0px) + clamp(14px, 4vw, 42px));
+    }
+    #mobile-controls-guide .mc-action {
+      right: calc(env(safe-area-inset-right, 0px) + clamp(14px, 4vw, 42px));
+      border-color: rgba(143,227,255,.48);
+      background: radial-gradient(circle, rgba(143,227,255,.13) 0 31%, rgba(143,227,255,.045) 32% 63%, rgba(143,227,255,.18) 64% 65%, transparent 66%);
+    }
+    #mobile-controls-guide .mc-help {
+      position: absolute;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+      transform: translateX(-50%);
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(7,12,20,.52);
+      color: rgba(255,255,255,.78);
+      font-size: 9px;
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+
+    /* Keep menu and modal controls comfortable to tap on phones and tablets. */
+    @media (pointer: coarse) and (max-width: 900px) {
+      #lobby button, #pause button, #settings button, #results button,
+      #credits button, #about button, #bootfail button {
+        min-height: 44px;
+      }
+      #settings select, #settings input[type="text"] {
+        min-height: 44px;
+        font-size: 16px;
+      }
+      #settings input[type="range"] { min-height: 32px; }
+    }
+    @media (orientation: portrait) and (max-width: 600px) {
+      #mobile-controls-guide .mc-zone {
+        width: clamp(84px, 22vw, 116px);
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+      }
+      #mobile-controls-guide .mc-help { font-size: 8px; }
+    }
+    @media (orientation: landscape) and (max-height: 500px) {
+      #mobile-controls-guide .mc-zone {
+        width: clamp(84px, 14vw, 112px);
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+      }
+      #mobile-controls-guide .mc-zone span { bottom: 8px; font-size: 9px; }
+      #mobile-controls-guide .mc-help { bottom: calc(env(safe-area-inset-bottom, 0px) + 7px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #mobile-controls-guide *, #mobile-controls-guide *::before { animation: none !important; }
+    }
+  </style>
+
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -434,5 +539,12 @@
   </div>
   <div id="gfxlost" class="hidden" role="alert"><div>Graphics pausedâ¦</div><button type="button">Reload</button></div>
   <div id="fade"></div>
+
+  <div id="mobile-controls-guide" aria-hidden="true">
+    <div class="mc-zone mc-steer"><span>STEER</span></div>
+    <div class="mc-zone mc-action"><span>JUMP / GRAB</span></div>
+    <div class="mc-help">Hold to charge · release to pop</div>
+  </div>
+
 </body>
 </html>
